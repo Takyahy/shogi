@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>シンプル将棋アプリ</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; }
+    #board { display: grid; grid-template-columns: repeat(9, 50px); gap: 2px; margin: 20px auto; }
+    .cell {
+      width: 50px; height: 50px;
+      border: 1px solid #333;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      background: #f2d6a1;
+      font-size: 14px;
+    }
+    .selected { background: yellow; }
+  </style>
+</head>
+<body>
+  <h1>将棋アプリ（簡易版）</h1>
+  <div id="board"></div>
+
+  <script>
+    const boardElement = document.getElementById("board");
+
+    // 初期配置（超簡略）
+    let board = Array(9).fill(null).map(() => Array(9).fill(""));
+
+    board[0][4] = "王";
+    board[8][4] = "玉";
+
+    let selected = null;
+
+    function drawBoard() {
+      boardElement.innerHTML = "";
+      for (let y = 0; y < 9; y++) {
+        for (let x = 0; x < 9; x++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (selected && selected.x === x && selected.y === y) {
+            cell.classList.add("selected");
+          }
+          cell.textContent = board[y][x];
+          cell.onclick = () => onCellClick(x, y);
+          boardElement.appendChild(cell);
+        }
+      }
+    }
+
+    function onCellClick(x, y) {
+      if (selected) {
+        // 移動
+        board[y][x] = board[selected.y][selected.x];
+        board[selected.y][selected.x] = "";
+        selected = null;
+      } else if (board[y][x] !== "") {
+        selected = { x, y };
+      }
+      drawBoard();
+    }
+
+    drawBoard();
